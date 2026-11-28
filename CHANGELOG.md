@@ -5,8 +5,8 @@ Notable changes to Cirrava's contracts, app and website. Dates are UTC.
 ## 2026-11-29 — Staking reward schedule
 
 - Every 14 days the creator fees of the previous 14 days (planned: 10,000,000 CIRRAVA) are streamed to stakers over
-  the next 14 days, pro rata to stake and time staked. The first stream (10M CIRRAVA) starts on 30 November 2026
-  and runs to about 14 December. Details at /docs/staking.
+  the next 14 days, pro rata to stake and time staked. Creator fees are collected from 30 November 2026; the first
+  stream (10M CIRRAVA) starts on 14 December and runs to about 28 December. Details at /docs/staking.
 - Safe batch for each deposit: `protocol/deployments/safe-reward-batch-10m-14d.json`
   (`protocol/scripts/safe-reward-batch.js`).
 
