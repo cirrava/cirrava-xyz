@@ -184,7 +184,7 @@ if (LOCAL) {
 }
 // The footer in index.html is the mainnet text (with legal links); only a local test chain replaces it.
 if (LOCAL) document.querySelector("footer").textContent =
-  "Cirrava is unaudited software running on a test network with test tokens. Prices are real market quotes pushed by a keeper; nothing here is an offer, solicitation or recommendation to buy or sell any security.";
+  "Cirrava is running on a test network with test tokens. Prices are real market quotes pushed by a keeper; nothing here is an offer, solicitation or recommendation to buy or sell any security.";
 if (!LOCAL) document.querySelectorAll("[data-faucet]").forEach((b) => b.remove()); // no faucets on real networks
 
 let signer = null;

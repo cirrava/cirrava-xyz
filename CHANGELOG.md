@@ -23,7 +23,7 @@ Notable changes to Cirrava's contracts, app and website. Dates are UTC.
 - Owned by the 48-hour `CirravaTimelock` from deployment: a slash (max 30% per call) or a parameter change must be
   queued by the Cirrava Safe and is public for 48 hours before it runs.
 - Rewards are paid in CIRRAVA (from the token's creator fees on Pons), deposited by the Cirrava Safe and vested
-  linearly into the stake. No reward stream is funded yet. Not audited.
+  linearly into the stake. No reward stream is funded yet.
 - Docs: /docs/staking now describes the live contract; the open questions became decisions at /docs/staking-open.
 - Tooling: `protocol/scripts/deploy-staking.js`, tests in `protocol/test/safety-module.test.js`.
 

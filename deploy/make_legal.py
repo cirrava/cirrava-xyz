@@ -19,7 +19,7 @@ PAGES = {
 
 TERMS = f"""
 <p class="lead">These terms apply when you use cirrava.xyz, the Cirrava app and the Cirrava smart contracts on Robinhood Chain. By using any of them you accept these terms. If you do not accept them, do not use Cirrava.</p>
-<div class="note">Cirrava is experimental software that has not been audited. You can lose everything you deposit or post as collateral. Read the <a href="/docs/risks">risks</a> before you use it.</div>
+<div class="note">Cirrava is experimental software. You can lose everything you deposit or post as collateral. Read the <a href="/docs/risks">risks</a> before you use it.</div>
 
 <h2 id="what">1. What Cirrava is</h2>
 <p>Cirrava is a set of smart contracts on Robinhood Chain (chain ID 4663) that let people lend USDG through an Earn vault and borrow USDG against Robinhood Stock Tokens, together with a website and app that read those contracts and help you send transactions to them.</p>
