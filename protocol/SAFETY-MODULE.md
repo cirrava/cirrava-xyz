@@ -31,10 +31,9 @@ One Safe transaction batch: `CIRRAVA.approve(SafetyModule, amount)`, then
 `SafetyModule.notifyRewardAmount(amount, durationSeconds)`. Needs at least one staker.
 `node scripts/safe-reward-batch.js <amount> <days>` writes it.
 
-Schedule: every 14 days, the creator fees of the previous 14 days (planned 10,000,000 CIRRAVA) are streamed over the
-next 14 days (`deployments/safe-reward-batch-10m-14d.json`). Paying a past period forward keeps rewards proportional
-to time staked: a deposit that vested at once would pay someone who staked the day before as much as someone staked
-for the whole period.
+Schedule: every 14 days the Safe deposits the creator fees of 13 days (planned 10,000,000 CIRRAVA) on day 13 with a
+1-day duration (`deployments/safe-reward-batch-10m-1d.json`), so they are paid out by day 14. Shares are pro rata to
+stake during that day, not to time staked before it; the 7-day cooldown is what keeps a last-minute stake locked in.
 
 ## Limits to be honest about
 

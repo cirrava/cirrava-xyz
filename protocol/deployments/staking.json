@@ -12,5 +12,11 @@
   "deployer": "0xa319B076571a93C345Eb61Ec5131364dE81D0BA1",
   "tx": "0x033cb9d2f509eeb42d6e5b69a81c1a45c0ea15cbbf77dd4dffac378226cc2d0e",
   "block": 125225419,
-  "deployedAt": "2026-11-28T18:58:04.937Z"
+  "deployedAt": "2026-11-28T18:58:04.937Z",
+  "program": {
+    "rewardPerCycle": 10000000,
+    "cycleDays": 14,
+    "next": "14 Dec 2026",
+    "note": "Safe deposits creator fees on day 13; they vest to stakers over 1 day"
+  }
 }

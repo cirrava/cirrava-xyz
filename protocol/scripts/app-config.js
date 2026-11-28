@@ -9,7 +9,8 @@ function stakingFor(dep) {
   if (!fs.existsSync(f)) return undefined;
   const s = JSON.parse(fs.readFileSync(f, "utf8"));
   if (s.chainId !== dep.chainId) return undefined;
-  return { address: s.safetyModule, token: s.stakeToken, symbol: "CIRRAVA", decimals: 18 };
+  // announced reward program, shown in the app (estimated APR = rewardPerCycle * 365 / cycleDays / total staked)
+  return { address: s.safetyModule, token: s.stakeToken, symbol: "CIRRAVA", decimals: 18, program: s.program };
 }
 
 function writeAppConfig(dep) {

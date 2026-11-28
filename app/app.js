@@ -353,15 +353,15 @@ function renderStake() {
   if (!SK || !S.sk) return;
   const k = S.sk;
   $("kTotal").innerHTML = `${amt(n(k.total, 18), 0)}<small>CIRRAVA</small>`;
+  // Estimated APR from the announced program (e.g. 10M CIRRAVA every 14 days) over what is staked now. Rewards are
+  // paid out over a short window, so an APR read from the live stream rate would be meaningless.
+  const prog = SK.program;
+  const staked = n(k.total, 18);
+  $("kApr").textContent = prog && staked > 0 ? ((prog.rewardPerCycle * (365 / prog.cycleDays)) / staked * 100).toLocaleString("en-US", { maximumFractionDigits: 0 }) + "%" : "–";
   const streaming = k.finish > S.now && k.rate > 0n;
-  if (streaming && k.total > 0n) {
-    const perYear = (k.rate * 31_536_000n) / 10n ** 18n;
-    $("kApr").textContent = ((Number(perYear) / Number(k.total)) * 100).toFixed(2) + "%";
-    $("kStream").textContent = `${amt(n(k.unvested, 18), 0)} CIRRAVA left to vest · until ${when(k.finish)}`;
-  } else {
-    $("kApr").textContent = "–";
-    $("kStream").textContent = streaming ? `Stream until ${when(k.finish)}` : "No reward stream running yet";
-  }
+  $("kStream").textContent = streaming
+    ? `Paying out now: ${amt(n(k.unvested, 18), 0)} CIRRAVA left · until ${when(k.finish)}`
+    : prog ? `${amt(prog.rewardPerCycle, 0)} CIRRAVA every ${prog.cycleDays} days${prog.next ? ` · next by ${prog.next}` : ""}` : "No rewards running yet";
   $("kCool").innerHTML = `${dur(k.cooldown)}<small>cooldown</small>`;
   $("kWindow").textContent = `then ${dur(k.window)} to withdraw · max slash ${k.maxSlash / 100}% each`;
 
