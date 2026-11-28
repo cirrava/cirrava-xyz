@@ -3,9 +3,19 @@
 const fs = require("fs");
 const path = require("path");
 
+// $CIRRAVA staking (Safety Module), when deployments/staking.json exists for the same chain
+function stakingFor(dep) {
+  const f = path.join(__dirname, "..", "deployments", dep.chainId === 31337 ? "staking-local.json" : "staking.json");
+  if (!fs.existsSync(f)) return undefined;
+  const s = JSON.parse(fs.readFileSync(f, "utf8"));
+  if (s.chainId !== dep.chainId) return undefined;
+  return { address: s.safetyModule, token: s.stakeToken, symbol: "CIRRAVA", decimals: 18 };
+}
+
 function writeAppConfig(dep) {
   const cfg = {
     ...dep,
+    staking: dep.staking || stakingFor(dep),
     // Browsers read the chain through cirrava.xyz/rpc (nginx proxy), so visitors whose ISP blocks the
     // public RPC still see live data. Wallet transactions go through the wallet's own RPC.
     readRpc: dep.chainId === 31337 ? undefined : "/rpc",

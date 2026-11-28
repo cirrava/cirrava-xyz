@@ -33,6 +33,25 @@ const MARKET = [
   "function borrow(uint256,address)",
   "function repay(uint256,address) returns (uint256)",
 ];
+const STAKE = [
+  "function totalAssets() view returns (uint256)",
+  "function totalSupply() view returns (uint256)",
+  "function balanceOf(address) view returns (uint256)",
+  "function convertToAssets(uint256) view returns (uint256)",
+  "function maxWithdraw(address) view returns (uint256)",
+  "function maxRedeem(address) view returns (uint256)",
+  "function cooldownStart(address) view returns (uint256)",
+  "function cooldownPeriod() view returns (uint256)",
+  "function unstakeWindow() view returns (uint256)",
+  "function maxSlashBps() view returns (uint256)",
+  "function rewardRate() view returns (uint256)",
+  "function periodFinish() view returns (uint256)",
+  "function unvestedRewards() view returns (uint256)",
+  "function deposit(uint256,address) returns (uint256)",
+  "function withdraw(uint256,address,address) returns (uint256)",
+  "function redeem(uint256,address,address) returns (uint256)",
+  "function startCooldown()",
+];
 const CAL = ["function isOpenNow() view returns (bool)", "function sessionOf(uint256) view returns (uint256 open,uint256 close)"];
 
 /* ================================================================ helpers */
@@ -61,6 +80,16 @@ const icon = (sym) => {
   const badge = sym === "USDG" ? "" : `<img class="rh" src="../art/tokens/robinhood-token.png" alt="" title="${sym} • Robinhood Token">`;
   return `<span class="ic ic-${sym.toLowerCase()}"><img class="mk" src="../art/tokens/${f}" alt="${sym}" decoding="sync">${badge}</span>`;
 };
+// "6d 23h", "5h 12m", "3m"
+const dur = (sec) => {
+  const s = Math.max(0, Math.floor(Number(sec)));
+  const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
+  if (d > 0) return h ? `${d}d ${h}h` : `${d}d`;
+  if (h > 0) return `${h}h ${m}m`;
+  return `${Math.max(m, 1)}m`;
+};
+const dateFmt = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
+const when = (ts) => dateFmt.format(new Date(Number(ts) * 1000));
 const hfText =(hf) => (hf >= ethers.MaxUint256 / 2n ? "∞" : n(hf, 18).toFixed(2));
 const parse = (s, dec) => {
   try {
@@ -88,8 +117,8 @@ $("themeBtn").onclick = () => {
   document.documentElement.dataset.theme = t;
   try { localStorage.setItem("cirrava-theme", t); } catch {}
 };
-// Clean URLs: /app/earn, /app/borrow, /app/portfolio, /app/status (nginx serves app/index.html for each).
-const VIEWS = ["earn", "borrow", "portfolio", "status"];
+// Clean URLs: /app/earn, /app/borrow, /app/stake, /app/portfolio, /app/status (nginx serves app/index.html for each).
+const VIEWS = ["earn", "borrow", "stake", "portfolio", "status"];
 // when opened as a local file or a plain static server there are no path routes, so fall back to #view
 const PATH_ROUTES = location.protocol.startsWith("http") && location.pathname.startsWith("/app");
 function currentView() {
@@ -142,6 +171,10 @@ const rpc = new ethers.JsonRpcProvider(READ_URL, D.chainId, { staticNetwork: tru
 const vaultR = new ethers.Contract(D.vault, VAULT, rpc);
 const usdgR = new ethers.Contract(D.usdg.address, ERC20, rpc);
 const calR = new ethers.Contract(D.calendar, CAL, rpc);
+const SK = D.staking
+  ? { ...D.staking, c: new ethers.Contract(D.staking.address, STAKE, rpc), t: new ethers.Contract(D.staking.token, ERC20, rpc) }
+  : null;
+if (!SK) { $("navStake").remove(); $("view-stake").remove(); }
 const MK = D.markets.map((m) => ({ ...m, c: new ethers.Contract(m.market, MARKET, rpc), t: new ethers.Contract(m.token, ERC20, rpc) }));
 $("netLabel").textContent = LOCAL ? "Local chain · 31337" : MAINNET ? "Robinhood Chain · 4663" : `${D.network} · ${D.chainId}`;
 if (LOCAL) {
@@ -156,7 +189,7 @@ if (!LOCAL) document.querySelectorAll("[data-faucet]").forEach((b) => b.remove()
 
 let signer = null;
 let account = null;
-const S = { info: [], pos: [], wal: [], usdgBal: 0n, shares: 0n, myAssets: 0n, maxW: 0n, total: 0n, avail: 0n, open: false, next: null, closeAt: null, block: 0, sel: 0, earn: "deposit", act: "supply", busy: false, loaded: false };
+const S = { info: [], pos: [], wal: [], usdgBal: 0n, shares: 0n, myAssets: 0n, maxW: 0n, total: 0n, avail: 0n, open: false, next: null, closeAt: null, block: 0, sel: 0, earn: "deposit", act: "supply", busy: false, loaded: false, now: 0, stake: "stake", sk: null, me: null };
 
 /* ================================================================ wallet */
 if (D.chainId === 31337) $("localBtn").hidden = false;
@@ -190,8 +223,9 @@ async function connectInjected() {
   afterConnect();
 }
 function connectLocal() {
-  signer = new ethers.Wallet(LOCAL_TEST_KEY, rpc);
-  account = signer.address;
+  const w = new ethers.Wallet(LOCAL_TEST_KEY, rpc);
+  signer = new ethers.NonceManager(w); // approve + deposit back to back: the read RPC may still report the old nonce
+  account = w.address;
   afterConnect();
 }
 function afterConnect() {
@@ -228,6 +262,11 @@ async function refresh() {
     S.info = r.slice(3);
     S.closeAt = null;
     S.next = await nextOpen(now);
+    S.now = now;
+    if (SK) {
+      const k = await Promise.all([SK.c.totalAssets(), SK.c.totalSupply(), SK.c.cooldownPeriod(), SK.c.unstakeWindow(), SK.c.maxSlashBps(), SK.c.rewardRate(), SK.c.periodFinish(), SK.c.unvestedRewards()]);
+      S.sk = { total: k[0], supply: k[1], cooldown: Number(k[2]), window: Number(k[3]), maxSlash: Number(k[4]), rate: k[5], finish: Number(k[6]), unvested: k[7] };
+    }
     if (account) {
       const a = await Promise.all([
         usdgR.balanceOf(account),
@@ -240,6 +279,10 @@ async function refresh() {
       S.myAssets = await vaultR.convertToAssets(S.shares);
       S.pos = a.slice(3, 3 + MK.length);
       S.wal = a.slice(3 + MK.length);
+      if (SK) {
+        const [bal, shares, start, maxW, maxR] = await Promise.all([SK.t.balanceOf(account), SK.c.balanceOf(account), SK.c.cooldownStart(account), SK.c.maxWithdraw(account), SK.c.maxRedeem(account)]);
+        S.me = { bal, shares, start: Number(start), maxW, maxR, assets: shares > 0n ? await SK.c.convertToAssets(shares) : 0n };
+      }
     }
     S.loaded = true;
     $("offline").hidden = true;
@@ -289,8 +332,91 @@ function render() {
 
   renderEarn();
   renderBorrow();
+  renderStake();
   renderPortfolio();
   renderStatus();
+}
+
+/* ---------------------------------------------------------------- stake */
+// none | staked | cooling | window | expired
+function stakeState() {
+  const me = S.me, k = S.sk;
+  if (!me || me.shares === 0n) return { st: "none" };
+  if (me.start === 0) return { st: "staked" };
+  const open = me.start + k.cooldown, close = open + k.window;
+  if (S.now < open) return { st: "cooling", left: open - S.now };
+  if (S.now <= close) return { st: "window", left: close - S.now };
+  return { st: "expired" };
+}
+
+function renderStake() {
+  if (!SK || !S.sk) return;
+  const k = S.sk;
+  $("kTotal").innerHTML = `${amt(n(k.total, 18), 0)}<small>CIRRAVA</small>`;
+  const streaming = k.finish > S.now && k.rate > 0n;
+  if (streaming && k.total > 0n) {
+    const perYear = (k.rate * 31_536_000n) / 10n ** 18n;
+    $("kApr").textContent = ((Number(perYear) / Number(k.total)) * 100).toFixed(2) + "%";
+    $("kStream").textContent = `${amt(n(k.unvested, 18), 0)} CIRRAVA left to vest · until ${when(k.finish)}`;
+  } else {
+    $("kApr").textContent = "–";
+    $("kStream").textContent = streaming ? `Stream until ${when(k.finish)}` : "No reward stream running yet";
+  }
+  $("kCool").innerHTML = `${dur(k.cooldown)}<small>cooldown</small>`;
+  $("kWindow").textContent = `then ${dur(k.window)} to withdraw · max slash ${k.maxSlash / 100}% each`;
+
+  const me = S.me;
+  const { st, left } = stakeState();
+  $("kYours").innerHTML = account && me ? `${amt(n(me.assets, 18), 4)}<small>CIRRAVA</small>` : "–";
+  $("kShares").textContent = account && me ? amt(n(me.shares, 21), 4) : "–";
+  $("kWallet").textContent = account && me ? `${amt(n(me.bal, 18), 4)} CIRRAVA` : "–";
+  $("kState").textContent = !account || !me ? "–" : {
+    none: "Not staked", staked: "Staked", cooling: `Cooling down · ${dur(left)} left`,
+    window: `Unstake window open · ${dur(left)} left`, expired: "Window passed · start the cooldown again",
+  }[st];
+
+  if (LOCAL && !$("kFaucet").firstChild) $("kFaucet").innerHTML = `<button class="mini" data-faucet="CIRRAVA">Get test CIRRAVA</button>`;
+  bindFaucets();
+
+  const go = $("kGo"), note = $("kNote"), wrap = $("kFieldWrap");
+  note.hidden = true;
+  if (!account || !me) {
+    wrap.hidden = S.stake !== "stake";
+    $("kBalLabel").textContent = "Wallet";
+    $("kBal").textContent = "–";
+    go.textContent = "Connect wallet"; go.disabled = false;
+    return;
+  }
+  if (S.stake === "stake") {
+    wrap.hidden = false;
+    $("kBalLabel").textContent = "Wallet";
+    $("kBal").textContent = `${amt(n(me.bal, 18), 4)} CIRRAVA`;
+    if (me.start !== 0 && me.shares > 0n) { note.hidden = false; note.textContent = "Staking more restarts your cooldown."; }
+    const v = parse($("kAmt").value, 18);
+    go.textContent = v > me.bal ? "Insufficient CIRRAVA" : "Stake";
+    go.disabled = S.busy || v === 0n || v > me.bal;
+    return;
+  }
+  // unstake
+  wrap.hidden = st !== "window";
+  note.hidden = false;
+  if (st === "none") {
+    note.textContent = "You have nothing staked.";
+    go.textContent = "Nothing staked"; go.disabled = true;
+  } else if (st === "staked" || st === "expired") {
+    note.textContent = `Unstaking takes two steps: start a ${dur(k.cooldown)} cooldown, then withdraw within the ${dur(k.window)} that follow. Your stake can still be slashed during the cooldown.`;
+    go.textContent = `Start ${dur(k.cooldown)} cooldown`; go.disabled = S.busy;
+  } else if (st === "cooling") {
+    note.textContent = `You can withdraw from ${when(me.start + k.cooldown)} until ${when(me.start + k.cooldown + k.window)} (your local time). Staking more restarts the cooldown.`;
+    go.textContent = `Unlocks in ${dur(left)}`; go.disabled = true;
+  } else {
+    note.textContent = `The window closes in ${dur(left)}. After that, start the cooldown again.`;
+    $("kBalLabel").textContent = "Withdrawable";
+    $("kBal").textContent = `${amt(n(me.maxW, 18), 4)} CIRRAVA`;
+    const v = parse($("kAmt").value, 18);
+    go.textContent = v > me.maxW ? "Exceeds your stake" : "Unstake";
+    go.disabled = S.busy || v === 0n || v > me.maxW;
+  }
 }
 
 function renderEarn() {
@@ -437,7 +563,8 @@ function renderPortfolio() {
       <td>${amt(n(p.collateral, 18), 4)} ${m.symbol}<div style="font-size:12px;color:var(--muted)">${usd(n(p.collateralValue, 18))}</div></td>
       <td>${amt(n(p.debt, 6), 2)} USDG</td><td>${hfText(p.healthFactor)}</td>
       <td class="hide-m">${amt(n(S.wal[k], 18), 4)} ${m.symbol}</td></tr>`;
-  }).join("") + `<tr><td><div class="asset">${icon("USDG")}USDG</div></td><td colspan="3" style="color:var(--muted)">Wallet balance</td><td class="hide-m">${amt(n(S.usdgBal, 6))} USDG</td></tr>`;
+  }).join("") + `<tr><td><div class="asset">${icon("USDG")}USDG</div></td><td colspan="3" style="color:var(--muted)">Wallet balance</td><td class="hide-m">${amt(n(S.usdgBal, 6))} USDG</td></tr>`
+    + (SK && S.me ? `<tr onclick="cirravaNavigate('stake')"><td><div class="asset"><span class="ic">C</span>CIRRAVA staked</div></td><td colspan="3">${amt(n(S.me.assets, 18), 4)} CIRRAVA</td><td class="hide-m">${amt(n(S.me.bal, 18), 4)} CIRRAVA</td></tr>` : "");
 }
 
 function renderStatus() {
@@ -483,6 +610,7 @@ async function run(label, fn) {
     toast(`${label} ✓`);
     $("eAmt").value = "";
     $("bAmt").value = "";
+    if (SK) $("kAmt").value = "";
   } catch (e) {
     toast(`${label} failed: ${reason(e)}`, true);
   } finally {
@@ -556,13 +684,44 @@ $("bGo").onclick = async () => {
   void max;
 };
 
+// Stake panel
+if (SK) {
+  document.querySelectorAll("[data-stake]").forEach((b) => (b.onclick = () => {
+    S.stake = b.dataset.stake;
+    document.querySelectorAll("[data-stake]").forEach((x) => x.classList.toggle("on", x === b));
+    $("kAmt").value = "";
+    renderStake();
+  }));
+  $("kAmt").oninput = renderStake;
+  $("kMax").onclick = () => {
+    if (!account || !S.me) return;
+    $("kAmt").value = ethers.formatUnits(S.stake === "stake" ? S.me.bal : S.me.maxW, 18);
+    renderStake();
+  };
+  $("kGo").onclick = async () => {
+    if (!account) return connectInjected().catch((e) => toast(reason(e), true));
+    const sm = SK.c.connect(signer);
+    const v = parse($("kAmt").value, 18);
+    if (S.stake === "stake") {
+      await run("Stake", async () => { await ensureAllowance(SK.t, SK.address, v); return sm.deposit(v, account); });
+      return;
+    }
+    const { st } = stakeState();
+    if (st === "staked" || st === "expired") await run("Start cooldown", () => sm.startCooldown());
+    else if (st === "window") {
+      const all = v >= S.me.maxW;
+      await run("Unstake", async () => (all ? sm.redeem(await SK.c.maxRedeem(account), account, account) : sm.withdraw(v, account, account)));
+    }
+  };
+}
+
 // Faucets (test tokens only)
 function bindFaucets() {
   document.querySelectorAll("[data-faucet]").forEach((b) => {
     b.disabled = !account || S.busy;
     b.onclick = () => {
       const sym = b.dataset.faucet;
-      const addr = sym === "USDG" ? D.usdg.address : MK.find((m) => m.symbol === sym).token;
+      const addr = sym === "USDG" ? D.usdg.address : sym === "CIRRAVA" && SK ? SK.token : MK.find((m) => m.symbol === sym).token;
       run(`Faucet ${sym}`, () => new ethers.Contract(addr, ERC20, signer).faucet());
     };
   });

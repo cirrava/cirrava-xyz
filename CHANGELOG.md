@@ -2,6 +2,12 @@
 
 Notable changes to Cirrava's contracts, app and website. Dates are UTC.
 
+## 2026-11-29 — Stake tab in the app
+
+- New **Stake** tab at /app/stake: stake CIRRAVA, start the 7-day cooldown, and unstake inside the 2-day window,
+  with your stake, its status and time left, total staked, and the reward APR while a reward stream runs.
+- Portfolio shows your staked CIRRAVA. On phones the five tabs fit on one row.
+
 ## 2026-11-28 — $CIRRAVA staking contract deployed
 
 - `SafetyModule` [`0xd1e4D5E86738F1733D0093f87ef1c5ac0c4b56C0`](https://robinhoodchain.blockscout.com/address/0xd1e4D5E86738F1733D0093f87ef1c5ac0c4b56C0), verified on Sourcify (exact match): stake CIRRAVA as a

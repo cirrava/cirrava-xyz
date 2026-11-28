@@ -158,5 +158,11 @@ window.CIRRAVA_DEPLOYMENT = {
     "GHSA-7hw7-pqjf-gcxx"
   ],
   "previous": "deployments/robinhood-v1.json",
+  "staking": {
+    "address": "0xd1e4D5E86738F1733D0093f87ef1c5ac0c4b56C0",
+    "token": "0x0267939aCc8C236e0eB2bd425c026c9180e7446A",
+    "symbol": "CIRRAVA",
+    "decimals": 18
+  },
   "readRpc": "/rpc"
 };
