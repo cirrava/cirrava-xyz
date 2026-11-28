@@ -2,6 +2,13 @@
 
 Notable changes to Cirrava's contracts, app and website. Dates are UTC.
 
+## 2026-11-29 — Staking reward schedule
+
+- Every 14 days the creator fees of the previous 14 days (planned: 10,000,000 CIRRAVA) are streamed to stakers over
+  the next 14 days, pro rata to stake and time staked. First date to be announced. Details at /docs/staking.
+- Safe batch for each deposit: `protocol/deployments/safe-reward-batch-10m-14d.json`
+  (`protocol/scripts/safe-reward-batch.js`).
+
 ## 2026-11-29 — Stake tab in the app
 
 - New **Stake** tab at /app/stake: stake CIRRAVA, start the 7-day cooldown, and unstake inside the 2-day window,
