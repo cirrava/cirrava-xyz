@@ -20,6 +20,9 @@ const items = [
     ["contracts/LendingMarket.sol:LendingMarket", m.market],
   ]),
 ];
+const stakingFile = path.join(__dirname, "..", "deployments", "staking.json");
+if (fs.existsSync(stakingFile)) items.push(["contracts/SafetyModule.sol:SafetyModule", require(stakingFile).safetyModule]);
+if (process.env.ONLY_NEW) items.splice(0, items.length - 1); // just the newest entry
 
 (async () => {
   const p = new ethers.JsonRpcProvider(process.env.RPC_URL || dep.rpcUrl);

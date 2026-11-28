@@ -1,6 +1,6 @@
 # Source verification
 
-All 27 live Cirrava contracts (v2 and the timelock that owns them) are verified on **Sourcify** as an **exact match** (same source and
+All 28 live Cirrava contracts (v2, the timelock that owns them and the staking contract) are verified on **Sourcify** as an **exact match** (same source and
 compiler metadata), on Robinhood Chain (chain ID 4663):
 
 | Contract | Address | Sourcify |
@@ -32,6 +32,7 @@ compiler metadata), on Robinhood Chain (chain ID 4663):
 | StockOracle GOOGL 24/7 | `0xB129B756AB75bbc2378f9721d1109F5EE6DC040b` | [view](https://repo.sourcify.dev/4663/0xB129B756AB75bbc2378f9721d1109F5EE6DC040b) |
 | LendingMarket GOOGL 24/7 | `0x532e2032b24e19B45E90abaF77Af2BbB09B93366` | [view](https://repo.sourcify.dev/4663/0x532e2032b24e19B45E90abaF77Af2BbB09B93366) |
 | CirravaTimelock (owner of all of the above) | `0xF71DBd41273832fE160FDc16DA37B1A783311D06` | [view](https://repo.sourcify.dev/4663/0xF71DBd41273832fE160FDc16DA37B1A783311D06) |
+| SafetyModule ($CIRRAVA staking, owned by the timelock) | `0xd1e4D5E86738F1733D0093f87ef1c5ac0c4b56C0` | [view](https://repo.sourcify.dev/4663/0xd1e4D5E86738F1733D0093f87ef1c5ac0c4b56C0) |
 
 ## Check it yourself
 
@@ -42,6 +43,7 @@ commit it was deployed from:
 |---|---|---|
 | v2 markets, oracles, Earn vault (and the reused calendar + IRM) | `476434a` | `git checkout 476434a && npx hardhat compile` |
 | CirravaTimelock | `cffd714` or later | `npx hardhat compile` on `main` |
+| SafetyModule (staking) | the commit that adds `deployments/staking.json`, or later | `npx hardhat compile` on `main` |
 
 ```bash
 cd protocol

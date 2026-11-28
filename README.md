@@ -49,9 +49,10 @@ exchange is closed, and repaying, adding collateral and vault withdrawals never 
 | StockOracle USDG | [`0xB40b5bc73CA6d05Cb4bbEF38c3A66F2B6Ac33C54`](https://robinhoodchain.blockscout.com/address/0xB40b5bc73CA6d05Cb4bbEF38c3A66F2B6Ac33C54) |
 | Owner: CirravaTimelock (48h) | [`0xF71DBd41273832fE160FDc16DA37B1A783311D06`](https://robinhoodchain.blockscout.com/address/0xF71DBd41273832fE160FDc16DA37B1A783311D06) |
 | Cirrava Safe (2 of 3): proposer, pauser, treasury | [`0xe7FD39101dE3604a358c6a621670dD221e508c2e`](https://robinhoodchain.blockscout.com/address/0xe7FD39101dE3604a358c6a621670dD221e508c2e) |
+| SafetyModule ($CIRRAVA staking, stkCIRRAVA) | [`0xd1e4D5E86738F1733D0093f87ef1c5ac0c4b56C0`](https://robinhoodchain.blockscout.com/address/0xd1e4D5E86738F1733D0093f87ef1c5ac0c4b56C0) |
 | $CIRRAVA token | [`0x0267939aCc8C236e0eB2bd425c026c9180e7446A`](https://robinhoodchain.blockscout.com/address/0x0267939aCc8C236e0eB2bd425c026c9180e7446A) |
 
-**Source verified:** all 26 contracts are an exact match on [Sourcify](https://repo.sourcify.dev/4663/0xd1251c9402fDb71C95B766BE425E9a0076de0Ac8)
+**Source verified:** all 28 contracts are an exact match on [Sourcify](https://repo.sourcify.dev/4663/0xd1251c9402fDb71C95B766BE425E9a0076de0Ac8)
 (chain 4663). [`protocol/verification`](protocol/verification) has the standard-JSON input and a script that
 compares the live bytecode with this source.
 

@@ -2,6 +2,18 @@
 
 Notable changes to Cirrava's contracts, app and website. Dates are UTC.
 
+## 2026-11-28 — $CIRRAVA staking contract deployed
+
+- `SafetyModule` [`0xd1e4D5E86738F1733D0093f87ef1c5ac0c4b56C0`](https://robinhoodchain.blockscout.com/address/0xd1e4D5E86738F1733D0093f87ef1c5ac0c4b56C0), verified on Sourcify (exact match): stake CIRRAVA as a
+  first-loss layer for the Earn vault and receive non-transferable stkCIRRAVA. 7-day cooldown, then a 2-day
+  window to withdraw; staked tokens stay slashable during the cooldown.
+- Owned by the 48-hour `CirravaTimelock` from deployment: a slash (max 30% per call) or a parameter change must be
+  queued by the Cirrava Safe and is public for 48 hours before it runs.
+- Rewards are paid in CIRRAVA (from the token's creator fees on Pons), deposited by the Cirrava Safe and vested
+  linearly into the stake. No reward stream is funded yet. Not audited.
+- Docs: /docs/staking now describes the live contract; the open questions became decisions at /docs/staking-open.
+- Tooling: `protocol/scripts/deploy-staking.js`, tests in `protocol/test/safety-module.test.js`.
+
 ## 2026-11-28 — Admin moved to a Safe multisig behind a 48-hour timelock
 
 - Every Cirrava contract (v2 and retired v1, 43 in all) is now owned by `CirravaTimelock`
