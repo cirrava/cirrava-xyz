@@ -1,0 +1,63 @@
+{
+  "version": "1.0",
+  "chainId": "4663",
+  "createdAt": 1795893568447,
+  "meta": {
+    "name": "Cirrava: 10,000,000 CIRRAVA staking rewards over 90 days",
+    "description": "Approve 10000000 CIRRAVA to the SafetyModule 0xd1e4D5E86738F1733D0093f87ef1c5ac0c4b56C0, then notifyRewardAmount(10000000000000000000000000, 7776000). The Safe must hold the CIRRAVA and at least one CIRRAVA must be staked.",
+    "txBuilderVersion": "1.18.0",
+    "createdFromSafeAddress": "0xe7FD39101dE3604a358c6a621670dD221e508c2e"
+  },
+  "transactions": [
+    {
+      "to": "0x0267939aCc8C236e0eB2bd425c026c9180e7446A",
+      "value": "0",
+      "data": "0x095ea7b3000000000000000000000000d1e4d5e86738f1733d0093f87ef1c5ac0c4b56c0000000000000000000000000000000000000000000084595161401484a000000",
+      "contractMethod": {
+        "inputs": [
+          {
+            "name": "spender",
+            "type": "address",
+            "internalType": "address"
+          },
+          {
+            "name": "value",
+            "type": "uint256",
+            "internalType": "uint256"
+          }
+        ],
+        "name": "approve",
+        "payable": false
+      },
+      "contractInputsValues": {
+        "spender": "0xd1e4D5E86738F1733D0093f87ef1c5ac0c4b56C0",
+        "value": "10000000000000000000000000"
+      }
+    },
+    {
+      "to": "0xd1e4D5E86738F1733D0093f87ef1c5ac0c4b56C0",
+      "value": "0",
+      "data": "0x246132f9000000000000000000000000000000000000000000084595161401484a000000000000000000000000000000000000000000000000000000000000000076a700",
+      "contractMethod": {
+        "inputs": [
+          {
+            "name": "reward",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "duration",
+            "type": "uint256",
+            "internalType": "uint256"
+          }
+        ],
+        "name": "notifyRewardAmount",
+        "payable": false
+      },
+      "contractInputsValues": {
+        "reward": "10000000000000000000000000",
+        "duration": "7776000"
+      }
+    }
+  ]
+}
