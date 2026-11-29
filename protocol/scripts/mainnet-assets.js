@@ -30,4 +30,13 @@ module.exports = {
     { symbol: "TSLA", hours: "24/7", name: "Tesla", token: "0x322F0929c4625eD5bAd873c95208D54E1c003b2d", feed: "0x39eDf5ef54150A30d2C4F1b982FbB8f93050BC37", ltv: 0.35, lt: 0.4, bonus: 0.075, window: 3 * 3600, cap: "5000" },
     { symbol: "GOOGL", hours: "24/7", name: "Alphabet Class A", token: "0x2e0847E8910a9732eB3fb1bb4b70a580ADAD4FE3", feed: "0xf7FE6f0Af535f2c1c20Ab6cEB1fa46777c2e1B4E", ltv: 0.5, lt: 0.55, bonus: 0.075, window: 3 * 3600, cap: "5000" },
   ],
+  // Added through the 48h timelock (scripts/deploy-markets.js). Tokens were found from the official deployer's own
+  // deploy transactions (0x5516…E000 calling 0x4783…C046) and share the beacon of the tokens above; many fakes on this
+  // chain use the same ticker and name. Feeds are the primary proxies of Chainlink's Robinhood Chain feed directory.
+  timelockMarkets: [
+    { symbol: "META", name: "Meta Platforms", token: "0xc0D6457C16Cc70d6790Dd43521C899C87ce02f35", feed: "0x7C38C00C30BEe9378381E7B6135d7283356D71b1", ltv: 0.55, lt: 0.6, bonus: 0.05, cap: 5000 },
+    { symbol: "AMD", name: "AMD", token: "0x86923f96303D656E4aa86D9d42D1e57ad2023fdC", feed: "0x943A29E7ae51A4798823ca9eEd2ed533B2A22C72", ltv: 0.45, lt: 0.5, bonus: 0.075, cap: 5000 },
+    { symbol: "INTC", name: "Intel", token: "0xc72b96e0E48ecd4DC75E1e45396e26300BC39681", feed: "0x3f390C5C24628Ac7C489515402235FeAD71D1913", ltv: 0.45, lt: 0.5, bonus: 0.075, cap: 5000 },
+    { symbol: "TSM", name: "Taiwan Semiconductor", token: "0x58FfE4a942d3885bAa22D7520691F611EF09e7AA", feed: "0x874cF94aa8eC88Fd9560094dD065f2fB3E41Fc2F", ltv: 0.5, lt: 0.55, bonus: 0.075, cap: 5000 },
+  ],
 };
