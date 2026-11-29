@@ -1,0 +1,60 @@
+{
+  "markets": [
+    {
+      "symbol": "META",
+      "name": "Meta Platforms",
+      "decimals": 18,
+      "token": "0xc0D6457C16Cc70d6790Dd43521C899C87ce02f35",
+      "feed": "0x7C38C00C30BEe9378381E7B6135d7283356D71b1",
+      "oracle": "0x8501b50cAcC93E7dE10Bc43E5a9BCF1e5aD068BB",
+      "market": "0xfdc3Ce2c4E18a506c33bA1905b3fDC93d74b0a77",
+      "ltv": 0.55,
+      "lt": 0.6,
+      "bonus": 0.05,
+      "cap": "5000"
+    },
+    {
+      "symbol": "AMD",
+      "name": "AMD",
+      "decimals": 18,
+      "token": "0x86923f96303D656E4aa86D9d42D1e57ad2023fdC",
+      "feed": "0x943A29E7ae51A4798823ca9eEd2ed533B2A22C72",
+      "oracle": "0x649A2ef12518DC78f97B99FA60F5F090B0DA492f",
+      "market": "0xB72FAa3cC058aF6c20679eb0281BA6A731749044",
+      "ltv": 0.45,
+      "lt": 0.5,
+      "bonus": 0.075,
+      "cap": "5000"
+    },
+    {
+      "symbol": "INTC",
+      "name": "Intel",
+      "decimals": 18,
+      "token": "0xc72b96e0E48ecd4DC75E1e45396e26300BC39681",
+      "feed": "0x3f390C5C24628Ac7C489515402235FeAD71D1913",
+      "oracle": "0xBD3eFa8bf996bA72e1A11a0B54524e4190bE3BAC",
+      "market": "0x3731f8228B4719b16Bd8137a0BF663323D341128",
+      "ltv": 0.45,
+      "lt": 0.5,
+      "bonus": 0.075,
+      "cap": "5000"
+    },
+    {
+      "symbol": "TSM",
+      "name": "Taiwan Semiconductor",
+      "decimals": 18,
+      "token": "0x58FfE4a942d3885bAa22D7520691F611EF09e7AA",
+      "feed": "0x874cF94aa8eC88Fd9560094dD065f2fB3E41Fc2F",
+      "oracle": "0xff0BA795aEA2467902badF7a2B040abFaF440E34",
+      "market": "0x043cD0EEb7ca1F0f7dAeFc4C0c9f461b51725e28",
+      "ltv": 0.5,
+      "lt": 0.55,
+      "bonus": 0.075,
+      "cap": "5000"
+    }
+  ],
+  "operation": "0xb4b4e21623ff62fc67ef37254eb983fc0366aacd9f7109e6172dc5e371568b74",
+  "deployer": "0xa319B076571a93C345Eb61Ec5131364dE81D0BA1",
+  "deployedAt": "2026-11-29T17:10:47.877Z",
+  "status": "deployed; waiting for the Safe to schedule"
+}
