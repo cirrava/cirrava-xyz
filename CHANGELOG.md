@@ -15,7 +15,7 @@ Notable changes to Cirrava's contracts, app and website. Dates are UTC.
 - The Safe staked 10,000 CIRRAVA and does not plan to withdraw it.
 - App: the Stake tab uses the new contract, shows a stake left in the old one with the steps to move it, and shows a
   reward APR only while a stream runs. Steps: /docs/staking-move.
-- Evidence: [deploy transaction](https://robinhoodchain.blockscout.com/tx/0xcb20a2b2e8d73a0aed1a27f46aa22b1f1cf88b76bdf4db9533a24ec72e2386fe), [Safe stake](https://robinhoodchain.blockscout.com/tx/0xe2c580c475347bfe8c1fe1800f14be03560d9eb8a9a3f121691832f8c5882e35).
+- Evidence: commit [`7183e91`](https://github.com/cirrava/cirrava-xyz/commit/7183e91352a1c392a2463717d050df5f4f325e38), [deploy transaction](https://robinhoodchain.blockscout.com/tx/0xcb20a2b2e8d73a0aed1a27f46aa22b1f1cf88b76bdf4db9533a24ec72e2386fe), [Safe stake](https://robinhoodchain.blockscout.com/tx/0xe2c580c475347bfe8c1fe1800f14be03560d9eb8a9a3f121691832f8c5882e35).
 
 ## 2026-11-30 — Docs correction: who can leave before a slash
 
