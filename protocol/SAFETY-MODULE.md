@@ -20,10 +20,13 @@ Deploy record: `deployments/staking.json`.
 | Role | Holder | Can |
 |---|---|---|
 | owner | `CirravaTimelock` (48h) | slash, `setParams`, `setRewardsDistributor`, transfer ownership (2-step). Everything waits 48 hours in public. |
-| rewardsDistributor | Cirrava Safe (2 of 3) | add CIRRAVA rewards. Nothing else. |
+| rewardsDistributor | Cirrava Safe (2 of 3) | add CIRRAVA rewards. It cannot withdraw or slash, but a new `notifyRewardAmount` also re-spreads any unvested remainder over the new duration. |
 
-The 7-day cooldown is longer than the 48-hour delay, so a staker who starts cooling down when a slash is queued is
-still staked when it runs.
+The 7-day cooldown is longer than the 48-hour delay, so a staker who *starts* cooling down after a slash is queued is
+still staked when it runs. **A staker who was already cooling down can leave first**: if the 2-day window is open, or
+opens during the 48 hours, they can withdraw before the slash, and the remaining stakers carry it. Nothing in the
+contract prevents this (tested in `safety-module.test.js`). The NatSpec line "stakers cannot run ahead of a known loss"
+in the deployed source is therefore too strong; it is kept as is so the source still matches the verified contract.
 
 ## Funding a reward stream (Safe)
 
@@ -33,7 +36,8 @@ One Safe transaction batch: `CIRRAVA.approve(SafetyModule, amount)`, then
 
 Schedule: every 14 days the Safe deposits the creator fees of 13 days (planned 10,000,000 CIRRAVA) on day 13 with a
 1-day duration (`deployments/safe-reward-batch-10m-1d.json`), so they are paid out by day 14. Shares are pro rata to
-stake during that day, not to time staked before it; the 7-day cooldown is what keeps a last-minute stake locked in.
+stake during that day, not to time staked before it. The cooldown does not prevent last-minute staking: it can be started
+right after staking, so someone can stake about 7 days before a payout, take a share and leave inside the window.
 
 ## Limits to be honest about
 

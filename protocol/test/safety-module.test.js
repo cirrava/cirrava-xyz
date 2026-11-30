@@ -218,4 +218,38 @@ describe("SafetyModule (CIRRAVA staking, Earn vault first-loss layer)", () => {
     expect(await f.cirrava.balanceOf(f.recovery.address)).to.equal(E(30));
     expect(await sm.totalAssets()).to.equal(E(70));
   });
+
+  it("known limit: a staker already cooling down can leave during the 48h delay, and the others carry the slash", async () => {
+    const f = await loadFixture(deploy);
+    const [, safe] = await ethers.getSigners();
+    const tl = await (await ethers.getContractFactory("CirravaTimelock")).deploy(2 * DAY, [safe.address], [ethers.ZeroAddress], ethers.ZeroAddress);
+    const sm = await (await ethers.getContractFactory("SafetyModule")).deploy(f.cirrava, tl, safe.address, COOLDOWN, WINDOW, 3_000);
+    for (const s of [f.alice, f.bob]) {
+      await f.cirrava.connect(s).approve(sm, ethers.MaxUint256);
+      await sm.connect(s).deposit(E(100), s.address);
+    }
+    await sm.connect(f.alice).startCooldown();
+    await time.increase(COOLDOWN - DAY); // her window opens one day into the delay
+    const data = sm.interface.encodeFunctionData("slash", [E(30), f.recovery.address, "bad debt"]);
+    await tl.connect(safe).schedule(sm, 0, data, ethers.ZeroHash, ethers.id("slash-2"), 2 * DAY);
+    await time.increase(DAY + 60);
+    await redeemAll(sm, f.alice); // out before the slash, with everything
+    expect(await f.cirrava.balanceOf(f.alice.address)).to.be.closeTo(E(1_000_000), 10n);
+    await time.increase(DAY);
+    await tl.execute(sm, 0, data, ethers.ZeroHash, ethers.id("slash-2"));
+    expect(await sm.convertToAssets(await sm.balanceOf(f.bob.address))).to.be.closeTo(E(70), E(0.001)); // bob alone lost 30
+  });
+
+  it("known limit: staking a week before a payout and leaving right after still takes a full share", async () => {
+    const f = await loadFixture(deploy);
+    await f.sm.connect(f.alice).deposit(E(100), f.alice.address);
+    await time.increase(6 * DAY);
+    await f.sm.connect(f.bob).deposit(E(100), f.bob.address);
+    await f.sm.connect(f.bob).startCooldown();
+    await time.increase(COOLDOWN - DAY);
+    await f.sm.connect(f.distributor).notifyRewardAmount(E(1_000), DAY);
+    await time.increase(DAY + 60);
+    await redeemAll(f.sm, f.bob);
+    expect(await gained(f, f.bob)).to.be.closeTo(E(500), E(0.1));
+  });
 });
