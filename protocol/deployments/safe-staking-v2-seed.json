@@ -1,0 +1,63 @@
+{
+  "version": "1.0",
+  "chainId": "4663",
+  "createdAt": 1796066302084,
+  "meta": {
+    "name": "Cirrava staking v2: stake 10,000 CIRRAVA from the Safe",
+    "description": "Approve and stake 10000 CIRRAVA in SafetyModuleV2 0x6080Bf719D2575d53D99ebe86d589D2d14d3b891. This stake must never start a cooldown.",
+    "txBuilderVersion": "1.18.0",
+    "createdFromSafeAddress": "0xe7FD39101dE3604a358c6a621670dD221e508c2e"
+  },
+  "transactions": [
+    {
+      "to": "0x0267939aCc8C236e0eB2bd425c026c9180e7446A",
+      "value": "0",
+      "data": "0x095ea7b30000000000000000000000006080bf719d2575d53d99ebe86d589d2d14d3b89100000000000000000000000000000000000000000000021e19e0c9bab2400000",
+      "contractMethod": {
+        "inputs": [
+          {
+            "name": "spender",
+            "type": "address",
+            "internalType": "address"
+          },
+          {
+            "name": "value",
+            "type": "uint256",
+            "internalType": "uint256"
+          }
+        ],
+        "name": "approve",
+        "payable": false
+      },
+      "contractInputsValues": {
+        "spender": "0x6080Bf719D2575d53D99ebe86d589D2d14d3b891",
+        "value": "10000000000000000000000"
+      }
+    },
+    {
+      "to": "0x6080Bf719D2575d53D99ebe86d589D2d14d3b891",
+      "value": "0",
+      "data": "0x6e553f6500000000000000000000000000000000000000000000021e19e0c9bab2400000000000000000000000000000e7fd39101de3604a358c6a621670dd221e508c2e",
+      "contractMethod": {
+        "inputs": [
+          {
+            "name": "assets",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "receiver",
+            "type": "address",
+            "internalType": "address"
+          }
+        ],
+        "name": "deposit",
+        "payable": false
+      },
+      "contractInputsValues": {
+        "assets": "10000000000000000000000",
+        "receiver": "0xe7FD39101dE3604a358c6a621670dD221e508c2e"
+      }
+    }
+  ]
+}

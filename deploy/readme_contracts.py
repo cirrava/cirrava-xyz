@@ -13,6 +13,8 @@ v1 = json.loads((ROOT / "protocol" / "deployments" / "robinhood-v1.json").read_t
 gov = json.loads((ROOT / "protocol" / "deployments" / "governance.json").read_text(encoding="utf-8"))
 _stk = ROOT / "protocol" / "deployments" / "staking.json"
 stk = json.loads(_stk.read_text(encoding="utf-8")) if _stk.exists() else None
+_stk2 = ROOT / "protocol" / "deployments" / "staking-v2.json"
+stk2 = json.loads(_stk2.read_text(encoding="utf-8")) if _stk2.exists() else None
 ex = dep["explorer"]
 CIRRAVA = "0x0267939aCc8C236e0eB2bd425c026c9180e7446A"
 d = date.fromisoformat(dep["deployedAt"][:10])
@@ -38,9 +40,11 @@ rows += [(f"LendingMarket {label(m)}/USDG", m["market"]) for m in dep["markets"]
 rows += [("MarketCalendar", dep["calendar"]), ("InterestRateModel", dep["irm"]), ("StockOracle USDG", dep["usdg"]["oracle"]),
          ("Owner: CirravaTimelock (48h)", gov["timelock"]), (f"Cirrava Safe ({gov['threshold']} of {len(gov['owners'])}): proposer, pauser, treasury", gov["safe"]),
          ("$CIRRAVA token", CIRRAVA)]
+if stk2:
+    rows.insert(-1, ("SafetyModuleV2 ($CIRRAVA staking, stkCIRRAVA)", stk2["safetyModule"]))
 if stk:
-    rows.insert(-1, ("SafetyModule ($CIRRAVA staking, stkCIRRAVA)", stk["safetyModule"]))
-n_contracts = 4 + 2 * len(dep["markets"]) + 1 + (1 if stk else 0)  # calendar, irm, vault, usdg oracle + oracle/market per market, timelock, staking
+    rows.insert(-1, ("SafetyModule (old staking contract, replaced 30 Nov 2026)", stk["safetyModule"]))
+n_contracts = 4 + 2 * len(dep["markets"]) + 1 + (1 if stk else 0) + (1 if stk2 else 0)  # calendar, irm, vault, usdg oracle + oracle/market per market, timelock, staking
 live = f"""## Live contracts (Robinhood Chain mainnet, v2 deployed {v2_date})
 
 | Contract | Address |
@@ -74,10 +78,12 @@ for m in dep["markets"]:
     vrows += [(f"StockOracle {label(m)}", m["oracle"]), (f"LendingMarket {label(m)}", m["market"])]
 vrows += [("CirravaTimelock (owner of all of the above)", gov["timelock"])]
 if stk:
-    vrows += [("SafetyModule ($CIRRAVA staking, owned by the timelock)", stk["safetyModule"])]
+    vrows += [("SafetyModule (old staking contract, owned by the timelock)", stk["safetyModule"])]
+if stk2:
+    vrows += [("SafetyModuleV2 ($CIRRAVA staking, owned by the timelock)", stk2["safetyModule"])]
 table = f"""# Source verification
 
-All {len(vrows)} live Cirrava contracts (v2, the timelock that owns them{' and the staking contract' if stk else ''}) are verified on **Sourcify** as an **exact match** (same source and
+All {len(vrows)} live Cirrava contracts (v2, the timelock that owns them{' and the staking contracts' if stk else ''}) are verified on **Sourcify** as an **exact match** (same source and
 compiler metadata), on Robinhood Chain (chain ID 4663):
 
 | Contract | Address | Sourcify |

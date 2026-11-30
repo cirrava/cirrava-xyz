@@ -3,14 +3,21 @@
 const fs = require("fs");
 const path = require("path");
 
-// $CIRRAVA staking (Safety Module), when deployments/staking.json exists for the same chain
+// $CIRRAVA staking: SafetyModuleV2 (deployments/staking-v2.json) and the first contract it replaced (staking.json)
 function stakingFor(dep) {
-  const f = path.join(__dirname, "..", "deployments", dep.chainId === 31337 ? "staking-local.json" : "staking.json");
-  if (!fs.existsSync(f)) return undefined;
-  const s = JSON.parse(fs.readFileSync(f, "utf8"));
-  if (s.chainId !== dep.chainId) return undefined;
-  // announced reward program, shown in the app (estimated APR = rewardPerCycle * 365 / cycleDays / total staked)
-  return { address: s.safetyModule, token: s.stakeToken, symbol: "CIRRAVA", decimals: 18, program: s.program };
+  const read = (name) => {
+    const f = path.join(__dirname, "..", "deployments", name);
+    const s = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : null;
+    return s && s.chainId === dep.chainId ? s : null;
+  };
+  if (dep.chainId === 31337) {
+    const s = read("staking-local.json");
+    return s ? { address: s.safetyModule, previous: s.previous, token: s.stakeToken, symbol: "CIRRAVA", decimals: 18, program: s.program } : undefined;
+  }
+  const v2 = read("staking-v2.json"), v1 = read("staking.json");
+  if (!v2) return undefined;
+  // program: the announced reward stream, shown until it runs
+  return { address: v2.safetyModule, previous: v1 ? v1.safetyModule : undefined, token: v2.stakeToken, symbol: "CIRRAVA", decimals: 18, program: v2.program };
 }
 
 function writeAppConfig(dep) {

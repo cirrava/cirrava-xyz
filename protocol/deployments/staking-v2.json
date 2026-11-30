@@ -1,0 +1,28 @@
+{
+  "network": "robinhood",
+  "chainId": 4663,
+  "safetyModule": "0x6080Bf719D2575d53D99ebe86d589D2d14d3b891",
+  "stakeToken": "0x0267939aCc8C236e0eB2bd425c026c9180e7446A",
+  "rewardToken": "0x0267939aCc8C236e0eB2bd425c026c9180e7446A",
+  "owner": "0xF71DBd41273832fE160FDc16DA37B1A783311D06",
+  "guardian": "0xe7FD39101dE3604a358c6a621670dD221e508c2e",
+  "rewardsDistributor": "0xe7FD39101dE3604a358c6a621670dD221e508c2e",
+  "cooldown": 604800,
+  "window": 172800,
+  "maxSlashBps": 3000,
+  "commit": "3317c09e7d1362f9613d4b7254d44b791a81c639",
+  "deployer": "0xa319B076571a93C345Eb61Ec5131364dE81D0BA1",
+  "tx": "0xcb20a2b2e8d73a0aed1a27f46aa22b1f1cf88b76bdf4db9533a24ec72e2386fe",
+  "block": 126757368,
+  "deployedAt": "2026-11-30T19:16:24.065Z",
+  "replaces": "0xd1e4D5E86738F1733D0093f87ef1c5ac0c4b56C0",
+  "safeStake": {
+    "amount": 10000,
+    "tx": "0xe2c580c475347bfe8c1fe1800f14be03560d9eb8a9a3f121691832f8c5882e35"
+  },
+  "program": {
+    "reward": 10000000,
+    "days": 14,
+    "start": "13 Dec 2026"
+  }
+}

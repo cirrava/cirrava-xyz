@@ -22,6 +22,8 @@ const items = [
 ];
 const stakingFile = path.join(__dirname, "..", "deployments", "staking.json");
 if (fs.existsSync(stakingFile)) items.push(["contracts/SafetyModule.sol:SafetyModule", require(stakingFile).safetyModule]);
+const v2File = path.join(__dirname, "..", "deployments", "staking-v2.json");
+if (fs.existsSync(v2File)) items.push(["contracts/SafetyModuleV2.sol:SafetyModuleV2", require(v2File).safetyModule]);
 if (process.env.ONLY_NEW) items.splice(0, items.length - 1); // just the newest entry
 
 (async () => {

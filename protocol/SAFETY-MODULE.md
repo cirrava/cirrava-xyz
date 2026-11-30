@@ -1,9 +1,13 @@
-# $CIRRAVA staking: Safety Module
+# $CIRRAVA staking: the first Safety Module (replaced)
+
+> Replaced on 30 Nov 2026 (UTC) by `contracts/SafetyModuleV2.sol`, live at [`0x6080Bf719D2575d53D99ebe86d589D2d14d3b891`](https://robinhoodchain.blockscout.com/address/0x6080Bf719D2575d53D99ebe86d589D2d14d3b891)
+> (`deployments/staking-v2.json`, operations in [STAKING-RUNBOOK.md](STAKING-RUNBOOK.md)). No rewards were paid on this
+> contract and none are planned. What follows describes the first contract.
 
 `contracts/SafetyModule.sol` lets $CIRRAVA holders stake as a first-loss layer for the Earn vault.
 
-**Live:** [`0xd1e4D5E86738F1733D0093f87ef1c5ac0c4b56C0`](https://robinhoodchain.blockscout.com/address/0xd1e4D5E86738F1733D0093f87ef1c5ac0c4b56C0)
-on Robinhood Chain (deployed 28 Nov 2026 UTC, verified on Sourcify). **Not audited.** Tests: `test/safety-module.test.js`.
+**Deployed:** [`0xd1e4D5E86738F1733D0093f87ef1c5ac0c4b56C0`](https://robinhoodchain.blockscout.com/address/0xd1e4D5E86738F1733D0093f87ef1c5ac0c4b56C0)
+on Robinhood Chain (28 Nov 2026 UTC, verified on Sourcify). **Not audited.** Tests: `test/safety-module.test.js`.
 Deploy record: `deployments/staking.json`.
 
 ## How it works
@@ -34,10 +38,9 @@ One Safe transaction batch: `CIRRAVA.approve(SafetyModule, amount)`, then
 `SafetyModule.notifyRewardAmount(amount, durationSeconds)`. Needs at least one staker.
 `node scripts/safe-reward-batch.js <amount> <days>` writes it.
 
-Schedule: every 14 days the Safe deposits the creator fees of 13 days (planned 10,000,000 CIRRAVA) on day 13 with a
-1-day duration (`deployments/safe-reward-batch-10m-1d.json`), so they are paid out by day 14. Shares are pro rata to
-stake during that day, not to time staked before it. The cooldown does not prevent last-minute staking: it can be started
-right after staking, so someone can stake about 7 days before a payout, take a share and leave inside the window.
+The planned schedule (10,000,000 CIRRAVA every 14 days, vesting over 1 day) was never started on this contract. With a
+1-day payout, shares go by stake during that day, not by time staked before it, so someone could stake about 7 days
+before a payout, take a share and leave inside the window. SafetyModuleV2 streams over at least 7 days instead.
 
 ## Limits to be honest about
 

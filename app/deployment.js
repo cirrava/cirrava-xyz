@@ -159,15 +159,15 @@ window.CIRRAVA_DEPLOYMENT = {
   ],
   "previous": "deployments/robinhood-v1.json",
   "staking": {
-    "address": "0xd1e4D5E86738F1733D0093f87ef1c5ac0c4b56C0",
+    "address": "0x6080Bf719D2575d53D99ebe86d589D2d14d3b891",
+    "previous": "0xd1e4D5E86738F1733D0093f87ef1c5ac0c4b56C0",
     "token": "0x0267939aCc8C236e0eB2bd425c026c9180e7446A",
     "symbol": "CIRRAVA",
     "decimals": 18,
     "program": {
-      "rewardPerCycle": 10000000,
-      "cycleDays": 14,
-      "next": "14 Dec 2026",
-      "note": "Safe deposits creator fees on day 13; they vest to stakers over 1 day"
+      "reward": 10000000,
+      "days": 14,
+      "start": "13 Dec 2026"
     }
   },
   "readRpc": "/rpc"

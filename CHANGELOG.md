@@ -2,6 +2,21 @@
 
 Notable changes to Cirrava's contracts, app and website. Dates are UTC.
 
+## 2026-11-30 — Staking moved to a new contract (SafetyModuleV2)
+
+- `SafetyModuleV2` [`0x6080Bf719D2575d53D99ebe86d589D2d14d3b891`](https://robinhoodchain.blockscout.com/address/0x6080Bf719D2575d53D99ebe86d589D2d14d3b891) replaces the first staking contract, before any reward was paid on it.
+  Verified on Sourcify (exact match); owned by the 48-hour timelock, guardian and rewards distributor are the Cirrava Safe.
+- New: the Safe can freeze withdrawals for at most 3 days, at most once every 7 days, while a slash waits in the timelock;
+  a window that falls in a freeze is given back in full. A slash takes what the limit allows when it runs. The cooldown
+  can never be set below 3 days.
+- Rewards stream over time (7 days or more, one stream at a time) instead of vesting in one day. Planned: 10,000,000
+  CIRRAVA over 14 days from 13 December 2026. This replaces the schedule announced on 29 November.
+- Known limit: a staker whose unstake window is already open can still leave before a freeze lands.
+- The Safe staked 10,000 CIRRAVA and does not plan to withdraw it.
+- App: the Stake tab uses the new contract, shows a stake left in the old one with the steps to move it, and shows a
+  reward APR only while a stream runs. Steps: /docs/staking-move.
+- Evidence: [deploy transaction](https://robinhoodchain.blockscout.com/tx/0xcb20a2b2e8d73a0aed1a27f46aa22b1f1cf88b76bdf4db9533a24ec72e2386fe), [Safe stake](https://robinhoodchain.blockscout.com/tx/0xe2c580c475347bfe8c1fe1800f14be03560d9eb8a9a3f121691832f8c5882e35).
+
 ## 2026-11-30 — Docs correction: who can leave before a slash
 
 - The staking docs said nobody can leave ahead of a queued slash. That was wrong. A staker who starts the cooldown after

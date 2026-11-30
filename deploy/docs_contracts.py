@@ -11,6 +11,8 @@ dep = json.loads((ROOT / "protocol" / "deployments" / "robinhood.json").read_tex
 gov = json.loads((ROOT / "protocol" / "deployments" / "governance.json").read_text(encoding="utf-8"))
 _stk = ROOT / "protocol" / "deployments" / "staking.json"
 stk = json.loads(_stk.read_text(encoding="utf-8")) if _stk.exists() else None
+_stk2 = ROOT / "protocol" / "deployments" / "staking-v2.json"
+stk2 = json.loads(_stk2.read_text(encoding="utf-8")) if _stk2.exists() else None
 ex = dep["explorer"]
 # $CIRRAVA token (ERC-20 on Robinhood Chain, verified on-chain: 18 decimals, 1,000,000,000 supply, no owner, not a proxy)
 CIRRAVA = "0x0267939aCc8C236e0eB2bd425c026c9180e7446A"
@@ -58,7 +60,8 @@ core = "\n".join([
     f'    <tr><td>USDG oracle (24/7)</td><td>{a(dep["usdg"]["oracle"])}</td></tr>',
     f'    <tr><td>Owner: CirravaTimelock (48h delay)</td><td>{a(gov["timelock"])}</td></tr>',
     f'    <tr><td>Cirrava Safe ({gov["threshold"]} of {len(gov["owners"])}): proposer, pauser, treasury</td><td>{a(gov["safe"])}</td></tr>',
-] + ([f'    <tr><td>SafetyModule ($CIRRAVA staking, <a href="/docs/staking">details</a>)</td><td>{a(stk["safetyModule"])}</td></tr>'] if stk else []))
+] + ([f'    <tr><td>SafetyModuleV2 ($CIRRAVA staking, <a href="/docs/staking">details</a>)</td><td>{a(stk2["safetyModule"])}</td></tr>'] if stk2 else [])
+  + ([f'    <tr><td>SafetyModule (old staking contract, <a href="/docs/staking-move">move out</a>)</td><td>{a(stk["safetyModule"])}</td></tr>'] if stk else []))
 tokens = "\n".join(
     [f'    <tr><td>USDG</td><td>{a(dep["usdg"]["address"])}</td><td>6</td><td>{a(dep["usdg"]["feed"])}</td></tr>']
     + [f'    <tr><td>{m["symbol"]}{" (24/7 feed)" if m.get("hours") else ""}</td><td>{a(m["token"])}</td><td>18</td><td>{a(m["feed"])}</td></tr>' for m in dep["markets"]]

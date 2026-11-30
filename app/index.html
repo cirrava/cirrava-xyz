@@ -243,10 +243,12 @@ footer a{color:inherit;text-decoration:underline}
     <!-- ===================== STAKE ===================== -->
     <section class="view" id="view-stake">
       <h1>Stake</h1>
-      <p class="sub">Stake $CIRRAVA as a first-loss layer for the Earn vault. If the vault takes a loss, up to 30% of the staked CIRRAVA can be slashed per slash to cover lenders, and every slash is public for 48 hours before it runs. Rewards are paid in CIRRAVA and grow your stake. <a href="/docs/staking">How staking works</a></p>
+      <p class="sub">Stake $CIRRAVA as a first-loss layer for the Earn vault. If the vault takes a loss, up to 30% of the staked CIRRAVA can be slashed per slash to cover lenders, and every slash is public for 48 hours before it runs. The Cirrava Safe can freeze withdrawals for up to 3 days, at most once every 7 days. Rewards are paid in CIRRAVA and grow your stake. <a href="/docs/staking">How staking works</a></p>
+      <div class="note" id="kMoved">Staking has moved to a new contract. If you staked in the old one, connect your wallet: your old stake shows below with the steps to move it. <a href="/docs/staking-move">What changed</a></div>
+      <div class="note" id="kFrozen" hidden></div>
       <div class="grid g3 section">
         <div class="card"><div class="k">Total staked</div><div class="v" id="kTotal">–</div></div>
-        <div class="card"><div class="k">Est. reward APR</div><div class="v" id="kApr">–</div><div class="row"><span id="kStream">–</span></div></div>
+        <div class="card"><div class="k">Reward APR</div><div class="v" id="kApr">–</div><div class="row"><span id="kStream">–</span></div></div>
         <div class="card"><div class="k">Unstaking</div><div class="v" id="kCool">–</div><div class="row"><span id="kWindow">–</span></div></div>
       </div>
       <div class="grid g2 section">
@@ -268,6 +270,13 @@ footer a{color:inherit;text-decoration:underline}
           <button class="go" id="kGo">Connect wallet</button>
           <div class="faucet" id="kFaucet"></div>
         </div>
+      </div>
+      <div class="card section" id="kOld" hidden>
+        <div class="k">Your stake in the old contract</div>
+        <div class="v" id="oAmt">–</div>
+        <div class="row"><span>Status</span><b id="oState">–</b></div>
+        <div class="note" id="oNote"></div>
+        <button class="go" id="oGo">Start cooldown</button>
       </div>
     </section>
 

@@ -52,6 +52,13 @@ const STAKE = [
   "function redeem(uint256,address,address) returns (uint256)",
   "function startCooldown()",
 ];
+// SafetyModuleV2 only
+const STAKE2 = [
+  "function windowOf(address) view returns (uint256 open,uint256 end)",
+  "function frozenUntil() view returns (uint256)",
+  "function previewWithdraw(uint256) view returns (uint256)",
+  "function MIN_SHARES() view returns (uint256)",
+];
 const CAL = ["function isOpenNow() view returns (bool)", "function sessionOf(uint256) view returns (uint256 open,uint256 close)"];
 
 /* ================================================================ helpers */
@@ -172,8 +179,10 @@ const vaultR = new ethers.Contract(D.vault, VAULT, rpc);
 const usdgR = new ethers.Contract(D.usdg.address, ERC20, rpc);
 const calR = new ethers.Contract(D.calendar, CAL, rpc);
 const SK = D.staking
-  ? { ...D.staking, c: new ethers.Contract(D.staking.address, STAKE, rpc), t: new ethers.Contract(D.staking.token, ERC20, rpc) }
+  ? { ...D.staking, c: new ethers.Contract(D.staking.address, [...STAKE, ...STAKE2], rpc), t: new ethers.Contract(D.staking.token, ERC20, rpc) }
   : null;
+// the first staking contract (replaced by v2): kept only so its stakers can leave
+const SK1 = SK && SK.previous ? new ethers.Contract(SK.previous, STAKE, rpc) : null;
 if (!SK) { $("navStake").remove(); $("view-stake").remove(); }
 const MK = D.markets.map((m) => ({ ...m, c: new ethers.Contract(m.market, MARKET, rpc), t: new ethers.Contract(m.token, ERC20, rpc) }));
 $("netLabel").textContent = LOCAL ? "Local chain · 31337" : MAINNET ? "Robinhood Chain · 4663" : `${D.network} · ${D.chainId}`;
@@ -189,7 +198,7 @@ if (!LOCAL) document.querySelectorAll("[data-faucet]").forEach((b) => b.remove()
 
 let signer = null;
 let account = null;
-const S = { info: [], pos: [], wal: [], usdgBal: 0n, shares: 0n, myAssets: 0n, maxW: 0n, total: 0n, avail: 0n, open: false, next: null, closeAt: null, block: 0, sel: 0, earn: "deposit", act: "supply", busy: false, loaded: false, now: 0, stake: "stake", sk: null, me: null };
+const S = { info: [], pos: [], wal: [], usdgBal: 0n, shares: 0n, myAssets: 0n, maxW: 0n, total: 0n, avail: 0n, open: false, next: null, closeAt: null, block: 0, sel: 0, earn: "deposit", act: "supply", busy: false, loaded: false, now: 0, stake: "stake", sk: null, me: null, old: null };
 
 /* ================================================================ wallet */
 if (D.chainId === 31337) $("localBtn").hidden = false;
@@ -264,8 +273,8 @@ async function refresh() {
     S.next = await nextOpen(now);
     S.now = now;
     if (SK) {
-      const k = await Promise.all([SK.c.totalAssets(), SK.c.totalSupply(), SK.c.cooldownPeriod(), SK.c.unstakeWindow(), SK.c.maxSlashBps(), SK.c.rewardRate(), SK.c.periodFinish(), SK.c.unvestedRewards()]);
-      S.sk = { total: k[0], supply: k[1], cooldown: Number(k[2]), window: Number(k[3]), maxSlash: Number(k[4]), rate: k[5], finish: Number(k[6]), unvested: k[7] };
+      const k = await Promise.all([SK.c.totalAssets(), SK.c.totalSupply(), SK.c.cooldownPeriod(), SK.c.unstakeWindow(), SK.c.maxSlashBps(), SK.c.rewardRate(), SK.c.periodFinish(), SK.c.unvestedRewards(), SK.c.frozenUntil()]);
+      S.sk = { total: k[0], supply: k[1], cooldown: Number(k[2]), window: Number(k[3]), maxSlash: Number(k[4]), rate: k[5], finish: Number(k[6]), unvested: k[7], frozenUntil: Number(k[8]) };
     }
     if (account) {
       const a = await Promise.all([
@@ -280,8 +289,16 @@ async function refresh() {
       S.pos = a.slice(3, 3 + MK.length);
       S.wal = a.slice(3 + MK.length);
       if (SK) {
-        const [bal, shares, start, maxW, maxR] = await Promise.all([SK.t.balanceOf(account), SK.c.balanceOf(account), SK.c.cooldownStart(account), SK.c.maxWithdraw(account), SK.c.maxRedeem(account)]);
-        S.me = { bal, shares, start: Number(start), maxW, maxR, assets: shares > 0n ? await SK.c.convertToAssets(shares) : 0n };
+        const [bal, shares, start, maxW, maxR, win] = await Promise.all([SK.t.balanceOf(account), SK.c.balanceOf(account), SK.c.cooldownStart(account), SK.c.maxWithdraw(account), SK.c.maxRedeem(account), SK.c.windowOf(account)]);
+        S.me = { bal, shares, start: Number(start), maxW, maxR, open: Number(win.open), end: Number(win.end), assets: shares > 0n ? await SK.c.convertToAssets(shares) : 0n };
+        S.old = null;
+        if (SK1) {
+          const os = await SK1.balanceOf(account);
+          if (os > 0n) {
+            const [oa, st, cd, wd] = await Promise.all([SK1.convertToAssets(os), SK1.cooldownStart(account), SK1.cooldownPeriod(), SK1.unstakeWindow()]);
+            S.old = { shares: os, assets: oa, start: Number(st), open: Number(st) + Number(cd), end: Number(st) + Number(cd) + Number(wd), cooldown: Number(cd), window: Number(wd) };
+          }
+        }
       }
     }
     S.loaded = true;
@@ -338,32 +355,63 @@ function render() {
 }
 
 /* ---------------------------------------------------------------- stake */
-// none | staked | cooling | window | expired
-function stakeState() {
-  const me = S.me, k = S.sk;
+// none | staked | cooling | frozen | window | expired
+// `me` has the contract's own open and end times (with a freeze taken into account); frozenUntil is 0 on the old contract
+function stakeState(me = S.me, frozenUntil = S.sk?.frozenUntil || 0) {
   if (!me || me.shares === 0n) return { st: "none" };
   if (me.start === 0) return { st: "staked" };
-  const open = me.start + k.cooldown, close = open + k.window;
-  if (S.now < open) return { st: "cooling", left: open - S.now };
-  if (S.now <= close) return { st: "window", left: close - S.now };
-  return { st: "expired" };
+  if (S.now < me.open) return { st: "cooling", left: me.open - S.now };
+  if (S.now > me.end) return { st: "expired" };
+  if (S.now < frozenUntil) return { st: "frozen", left: frozenUntil - S.now };
+  return { st: "window", left: me.end - S.now };
+}
+
+// A stake left in the first contract: cooldown there, withdraw, then stake again in the form above.
+function renderOldStake() {
+  const card = $("kOld");
+  if (!SK1) { card.remove(); $("kMoved").remove(); return; }
+  const o = account ? S.old : null;
+  card.hidden = !o;
+  if (!o) return;
+  const { st, left } = stakeState(o, 0);
+  $("oAmt").innerHTML = `${amt(n(o.assets, 18), 4)}<small>CIRRAVA</small>`;
+  $("oState").textContent = {
+    staked: "Cooldown not started", cooling: `Cooling down · ${dur(left)} left`,
+    window: `Withdraw now · ${dur(left)} left`, expired: "Window passed · start the cooldown again",
+  }[st];
+  const go = $("oGo"), note = $("oNote");
+  if (st === "window") {
+    note.textContent = `Withdraw before ${when(o.end)} (your local time), then stake again above. If you miss it, the ${dur(o.cooldown)} cooldown starts over.`;
+    go.textContent = "Withdraw all from the old contract"; go.disabled = S.busy;
+  } else if (st === "cooling") {
+    note.textContent = `You can withdraw from ${when(o.open)} until ${when(o.end)} (your local time).`;
+    go.textContent = `Unlocks in ${dur(left)}`; go.disabled = true;
+  } else {
+    note.textContent = `No rewards will be paid here. Start the ${dur(o.cooldown)} cooldown, withdraw within the ${dur(o.window)} that follow, then stake again above.`;
+    go.textContent = `Start ${dur(o.cooldown)} cooldown`; go.disabled = S.busy;
+  }
 }
 
 function renderStake() {
   if (!SK || !S.sk) return;
   const k = S.sk;
   $("kTotal").innerHTML = `${amt(n(k.total, 18), 0)}<small>CIRRAVA</small>`;
-  // Estimated APR from the announced program (e.g. 10M CIRRAVA every 14 days) over what is staked now. Rewards are
-  // paid out over a short window, so an APR read from the live stream rate would be meaningless.
+  // The APR is the running stream over what is staked now. Nothing is shown before a stream runs: an estimate over an
+  // almost empty contract would mean nothing.
   const prog = SK.program;
   const staked = n(k.total, 18);
-  $("kApr").textContent = prog && staked > 0 ? ((prog.rewardPerCycle * (365 / prog.cycleDays)) / staked * 100).toLocaleString("en-US", { maximumFractionDigits: 0 }) + "%" : "–";
   const streaming = k.finish > S.now && k.rate > 0n;
+  $("kApr").textContent = streaming && staked > 0 ? ((n(k.rate, 36) * 31536000) / staked * 100).toLocaleString("en-US", { maximumFractionDigits: 0 }) + "%" : "–";
   $("kStream").textContent = streaming
-    ? `Paying out now: ${amt(n(k.unvested, 18), 0)} CIRRAVA left · until ${when(k.finish)}`
-    : prog ? `${amt(prog.rewardPerCycle, 0)} CIRRAVA every ${prog.cycleDays} days${prog.next ? ` · next by ${prog.next}` : ""}` : "No rewards running yet";
+    ? `Streaming now: ${amt(n(k.unvested, 18), 0)} CIRRAVA left · until ${when(k.finish)}`
+    : prog && prog.start ? `Planned: ${amt(prog.reward, 0)} CIRRAVA over ${prog.days} days, from ${prog.start}` : "No rewards running yet";
   $("kCool").innerHTML = `${dur(k.cooldown)}<small>cooldown</small>`;
   $("kWindow").textContent = `then ${dur(k.window)} to withdraw · max slash ${k.maxSlash / 100}% each`;
+
+  renderOldStake();
+  const frozen = S.now < k.frozenUntil;
+  $("kFrozen").hidden = !frozen;
+  if (frozen) $("kFrozen").textContent = `Withdrawals are frozen until ${when(k.frozenUntil)} (your local time), because a slash may be pending. If your unstake window falls in the freeze, you get a full window after it.`;
 
   const me = S.me;
   const { st, left } = stakeState();
@@ -372,6 +420,7 @@ function renderStake() {
   $("kWallet").textContent = account && me ? `${amt(n(me.bal, 18), 4)} CIRRAVA` : "–";
   $("kState").textContent = !account || !me ? "–" : {
     none: "Not staked", staked: "Staked", cooling: `Cooling down · ${dur(left)} left`,
+    frozen: `Withdrawals frozen · ${dur(left)} left`,
     window: `Unstake window open · ${dur(left)} left`, expired: "Window passed · start the cooldown again",
   }[st];
 
@@ -391,7 +440,7 @@ function renderStake() {
     wrap.hidden = false;
     $("kBalLabel").textContent = "Wallet";
     $("kBal").textContent = `${amt(n(me.bal, 18), 4)} CIRRAVA`;
-    if (me.start !== 0 && me.shares > 0n) { note.hidden = false; note.textContent = "Staking more restarts your cooldown."; }
+    if (me.start !== 0 && me.shares > 0n) { note.hidden = false; note.textContent = "Staking more cancels your cooldown: you would have to start it again."; }
     const v = parse($("kAmt").value, 18);
     go.textContent = v > me.bal ? "Insufficient CIRRAVA" : "Stake";
     go.disabled = S.busy || v === 0n || v > me.bal;
@@ -407,7 +456,10 @@ function renderStake() {
     note.textContent = `Unstaking takes two steps: start a ${dur(k.cooldown)} cooldown, then withdraw within the ${dur(k.window)} that follow. Your stake can still be slashed during the cooldown.`;
     go.textContent = `Start ${dur(k.cooldown)} cooldown`; go.disabled = S.busy;
   } else if (st === "cooling") {
-    note.textContent = `You can withdraw from ${when(me.start + k.cooldown)} until ${when(me.start + k.cooldown + k.window)} (your local time). Staking more restarts the cooldown.`;
+    note.textContent = `You can withdraw from ${when(me.open)} until ${when(me.end)} (your local time). Staking more cancels the cooldown.`;
+    go.textContent = `Unlocks in ${dur(left)}`; go.disabled = true;
+  } else if (st === "frozen") {
+    note.textContent = `Withdrawals are frozen. You can withdraw from ${when(k.frozenUntil)} until ${when(me.end)} (your local time).`;
     go.textContent = `Unlocks in ${dur(left)}`; go.disabled = true;
   } else {
     note.textContent = `The window closes in ${dur(left)}. After that, start the cooldown again.`;
@@ -564,7 +616,8 @@ function renderPortfolio() {
       <td>${amt(n(p.debt, 6), 2)} USDG</td><td>${hfText(p.healthFactor)}</td>
       <td class="hide-m">${amt(n(S.wal[k], 18), 4)} ${m.symbol}</td></tr>`;
   }).join("") + `<tr><td><div class="asset">${icon("USDG")}USDG</div></td><td colspan="3" style="color:var(--muted)">Wallet balance</td><td class="hide-m">${amt(n(S.usdgBal, 6))} USDG</td></tr>`
-    + (SK && S.me ? `<tr onclick="cirravaNavigate('stake')"><td><div class="asset"><span class="ic">C</span>CIRRAVA staked</div></td><td colspan="3">${amt(n(S.me.assets, 18), 4)} CIRRAVA</td><td class="hide-m">${amt(n(S.me.bal, 18), 4)} CIRRAVA</td></tr>` : "");
+    + (SK && S.me ? `<tr onclick="cirravaNavigate('stake')"><td><div class="asset"><span class="ic">C</span>CIRRAVA staked</div></td><td colspan="3">${amt(n(S.me.assets, 18), 4)} CIRRAVA</td><td class="hide-m">${amt(n(S.me.bal, 18), 4)} CIRRAVA</td></tr>` : "")
+    + (S.old ? `<tr onclick="cirravaNavigate('stake')"><td><div class="asset"><span class="ic">C</span>CIRRAVA in the old staking contract</div></td><td colspan="3">${amt(n(S.old.assets, 18), 4)} CIRRAVA · move it in the Stake tab</td><td class="hide-m"></td></tr>` : "");
 }
 
 function renderStatus() {
@@ -710,8 +763,24 @@ if (SK) {
     if (st === "staked" || st === "expired") await run("Start cooldown", () => sm.startCooldown());
     else if (st === "window") {
       const all = v >= S.me.maxW;
-      await run("Unstake", async () => (all ? sm.redeem(await SK.c.maxRedeem(account), account, account) : sm.withdraw(v, account, account)));
+      await run("Unstake", async () => {
+        if (all) return sm.redeem(await SK.c.maxRedeem(account), account, account);
+        // the contract burns a leftover below its minimum, so don't let a partial exit leave one
+        const [need, min] = await Promise.all([SK.c.previewWithdraw(v), SK.c.MIN_SHARES()]);
+        if (S.me.shares - need < min) throw new Error("this would leave less than the minimum stake, and the rest would be lost. Use MAX, or leave more staked");
+        return sm.withdraw(v, account, account);
+      });
     }
+  };
+}
+
+if (SK1) {
+  $("oGo").onclick = async () => {
+    if (!account || !S.old) return;
+    const c = SK1.connect(signer);
+    const { st } = stakeState(S.old, 0);
+    if (st === "staked" || st === "expired") await run("Start cooldown", () => c.startCooldown());
+    else if (st === "window") await run("Withdraw", async () => c.redeem(await SK1.maxRedeem(account), account, account));
   };
 }
 
