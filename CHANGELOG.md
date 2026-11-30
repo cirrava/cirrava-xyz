@@ -2,6 +2,24 @@
 
 Notable changes to Cirrava's contracts, app and website. Dates are UTC.
 
+## 2026-11-30 — Docs correction: who can leave before a slash
+
+- The staking docs said nobody can leave ahead of a queued slash. That was wrong. A staker who starts the cooldown after
+  a slash is queued cannot, but one whose unstake window is already open, or opens during the 48-hour delay, can. The
+  docs and `protocol/SAFETY-MODULE.md` now say so, and that the cooldown does not prevent staking shortly before a payout.
+- Two tests show both limits (`protocol/test/safety-module.test.js`). The contract is unchanged.
+- Every changelog entry now links the commit or transaction behind it.
+- Evidence: commit [`89728d6`](https://github.com/cirrava/cirrava-xyz/commit/89728d669cc885c73fd8c9c20a07a825dfeb6e95).
+
+## 2026-11-29 — META, AMD, INTC and TSM markets deployed and queued (not live yet)
+
+- Deployed a price oracle and a lending market for META, AMD, INTC and TSM, owned by the 48-hour timelock from deployment,
+  with the same code as the v2 markets. All 8 contracts are verified on Sourcify (exact match). Planned cap 5,000 USDG
+  each; LTV 55% META, 50% TSM, 45% AMD and INTC. Addresses in `protocol/deployments/pending-markets.json`.
+- Adding them to the Earn vault is queued in the timelock (operation
+  `0xb4b4e21623ff62fc67ef37254eb983fc0366aacd9f7109e6172dc5e371568b74`), executable from 1 December 2026, 19:12:46 UTC.
+- Evidence: commit [`8893a01`](https://github.com/cirrava/cirrava-xyz/commit/8893a017fc5f335b6f0be5fad0efc6edcb03d2aa), commit [`df6f7e3`](https://github.com/cirrava/cirrava-xyz/commit/df6f7e3250a8b2b289772614171606c1fd7d0eab), [META market deploy transaction](https://robinhoodchain.blockscout.com/tx/0x9d0332d813e532ee02aa7b4499c9bc0cceb829c41e4807f3a400f5236ef34cec), [TSM market deploy transaction](https://robinhoodchain.blockscout.com/tx/0xea889764ee2e163a8047dd268c652fef686c2a3531c17bbdaeee56158ec8c15b), [schedule transaction](https://robinhoodchain.blockscout.com/tx/0x84e1fd625e01c5eade3b4e6b8e5a766520bac6aaad576dc3a2d70c7c0452e34e).
+
 ## 2026-11-29 — Staking reward schedule
 
 - Every 14 days the Cirrava Safe deposits the creator fees collected over 13 days (planned: 10,000,000 CIRRAVA) on
@@ -11,12 +29,14 @@ Notable changes to Cirrava's contracts, app and website. Dates are UTC.
   (`protocol/scripts/safe-reward-batch.js`).
 - App: the Stake tab shows an estimated APR from the program (10M CIRRAVA every 14 days over the total staked) and
   the next payout date.
+- Evidence: commit [`c68003a`](https://github.com/cirrava/cirrava-xyz/commit/c68003a24c4e8439b377a468edb049f678188837), commit [`7c174c2`](https://github.com/cirrava/cirrava-xyz/commit/7c174c23e60a99461d3a458f3de3fd515d40a490).
 
 ## 2026-11-29 — Stake tab in the app
 
 - New **Stake** tab at /app/stake: stake CIRRAVA, start the 7-day cooldown, and unstake inside the 2-day window,
   with your stake, its status and time left, total staked, and the reward APR while a reward stream runs.
 - Portfolio shows your staked CIRRAVA. On phones the five tabs fit on one row.
+- Evidence: commit [`264a573`](https://github.com/cirrava/cirrava-xyz/commit/264a57352bbbe838e3af4b0f69affe6b3b4bca39).
 
 ## 2026-11-28 — $CIRRAVA staking contract deployed
 
@@ -29,6 +49,7 @@ Notable changes to Cirrava's contracts, app and website. Dates are UTC.
   linearly into the stake. No reward stream is funded yet.
 - Docs: /docs/staking now describes the live contract; the open questions became decisions at /docs/staking-open.
 - Tooling: `protocol/scripts/deploy-staking.js`, tests in `protocol/test/safety-module.test.js`.
+- Evidence: commit [`f816f6e`](https://github.com/cirrava/cirrava-xyz/commit/f816f6e253b999aad9aef40dbadfccb0eaa5c324), [deploy transaction](https://robinhoodchain.blockscout.com/tx/0x033cb9d2f509eeb42d6e5b69a81c1a45c0ea15cbbf77dd4dffac378226cc2d0e).
 
 ## 2026-11-28 — Admin moved to a Safe multisig behind a 48-hour timelock
 
@@ -38,6 +59,7 @@ Notable changes to Cirrava's contracts, app and website. Dates are UTC.
   execute after the delay; the timelock has no admin. The Safe is every v2 market's pauser (instant emergency
   pause) and the fee treasury. The previous admin wallet has no remaining power.
 - Tooling: `protocol/scripts/handover.js`, `verify-governance.js`, tests in `protocol/test/governance.test.js`.
+- Evidence: commit [`2ce753f`](https://github.com/cirrava/cirrava-xyz/commit/2ce753fc453ed62419fd1f3c5cc0f4700a6de977), commit [`cffd714`](https://github.com/cirrava/cirrava-xyz/commit/cffd714a2e5605cf7c3911c4c154792a56e6aed7), [timelock deploy transaction](https://robinhoodchain.blockscout.com/tx/0x0f034a25bc455b035a6b6650ff737fee94e30e03887bb17d6ea43a93da299e55), [handover transaction](https://robinhoodchain.blockscout.com/tx/0x334e025e6e01cf683686d5c4edda41d7004f1a94367d301b59c7f53f1f179c19).
 
 ## 2026-11-28 — Roadmap: $CIRRAVA staking planned
 
@@ -46,6 +68,7 @@ Notable changes to Cirrava's contracts, app and website. Dates are UTC.
 - Roadmap order: Phase 03 staking, Phase 04 independent audit.
 - Staking draft: open questions from community feedback (who decides a slash, how a slash is paid out, where
   rewards would come from) with the options under consideration, at /docs/staking-open.
+- Evidence: commit [`34a85d5`](https://github.com/cirrava/cirrava-xyz/commit/34a85d5c4a1c31e46f0439363a493da88745b0b5), commit [`bde50da`](https://github.com/cirrava/cirrava-xyz/commit/bde50da3454795c0ec8ed621034e2f8f64b182cb).
 
 ## 2026-11-27 — v2: security fix and 24/7 markets
 
@@ -64,6 +87,7 @@ Notable changes to Cirrava's contracts, app and website. Dates are UTC.
   contracts match the commit, no new findings at Low or above.
 - **24/7 markets** for NVDA, TSLA and GOOGL, priced by Chainlink's 24/7 feeds: open whenever the price updated
   within 3 hours, weekends included; LTV 50% / 55% (TSLA 35% / 40%), 7.5% liquidation bonus, 5,000 USDG cap.
+- Evidence: commit [`4850295`](https://github.com/cirrava/cirrava-xyz/commit/4850295ccd44c6f1c27fb7ba504389d564834a0f), commit [`476434a`](https://github.com/cirrava/cirrava-xyz/commit/476434a8d197da6d7753a19cb31478dbded6be4f), [v2 vault deploy transaction](https://robinhoodchain.blockscout.com/tx/0x1f75d7cd4cc865dfe673d081cf78cfbee599798606e3d4c154583791a8a1f6a5).
 
 ## 2026-11-26 — Four new markets
 
@@ -71,11 +95,13 @@ Notable changes to Cirrava's contracts, app and website. Dates are UTC.
   supplies eight markets. Same contract code as the first four, verified on Sourcify (exact match).
 - Owner admin page (/app/admin) to add markets with a browser wallet, and `protocol/scripts/add-markets.js`
   for the command line.
+- Evidence: commit [`e9c751c`](https://github.com/cirrava/cirrava-xyz/commit/e9c751c706398ee8cd46bed7c4fe6bc033dfcb1d).
 
 ## 2026-11-26 — Legal pages
 
 - Added Terms of Use (/terms) and Privacy Policy (/privacy), linked from the site footer, docs and app.
   Risks stay in the docs (/docs/risks).
+- Evidence: commit [`c1bb914`](https://github.com/cirrava/cirrava-xyz/commit/c1bb9140cf4e30fc924d673238613c6cbc4e5115), commit [`2cff302`](https://github.com/cirrava/cirrava-xyz/commit/2cff302cd69f83abf5c695996c7d7d1f1e2be4db).
 
 ## 2026-11-26 — Source published
 
@@ -86,12 +112,14 @@ Notable changes to Cirrava's contracts, app and website. Dates are UTC.
 - $CIRRAVA token linked on the website and in the docs:
   [`0x0267939aCc8C236e0eB2bd425c026c9180e7446A`](https://robinhoodchain.blockscout.com/address/0x0267939aCc8C236e0eB2bd425c026c9180e7446A)
   (ERC-20, 18 decimals, 1,000,000,000 supply, no owner, not upgradeable).
+- Evidence: commit [`d83aa64`](https://github.com/cirrava/cirrava-xyz/commit/d83aa64b926f34ed4048b0c2c2638a4b93e35df6), commit [`2e314e2`](https://github.com/cirrava/cirrava-xyz/commit/2e314e27b51cc2a13bc8744a4c606e29062312cc), commit [`c597d69`](https://github.com/cirrava/cirrava-xyz/commit/c597d6970032f72d2598fdc17b5f53e3fefce30a).
 
 ## 2026-11-22 — Website and app
 
 - Real-time app at cirrava.xyz/app: Earn, Borrow, Portfolio and Status read live data from Robinhood Chain.
 - Docs regenerated from the deployment record, with every address linked to the explorer.
 - Blog posts on launch, market hours and position health.
+- Evidence: published later, with the first public commit [`d83aa64`](https://github.com/cirrava/cirrava-xyz/commit/d83aa64b926f34ed4048b0c2c2638a4b93e35df6) on 26 November; there is no earlier public record.
 
 ## 2026-11-21 — Mainnet launch
 
@@ -99,3 +127,4 @@ Notable changes to Cirrava's contracts, app and website. Dates are UTC.
   EarnVault (cvUSDG), LendingMarket for NVDA, SPY, TSLA and AAPL against USDG, MarketCalendar,
   InterestRateModel and StockOracle wrappers around Chainlink feeds.
 - Cap of 10,000 USDG per market. Addresses in [`protocol/deployments/robinhood.json`](protocol/deployments/robinhood.json).
+- Evidence: [v1 vault deploy transaction](https://robinhoodchain.blockscout.com/tx/0xa8a81101161dd14570dca268526b52b03610b3dbbf5f59e563829301cc9f49ac).
